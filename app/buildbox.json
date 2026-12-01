@@ -1,0 +1,13 @@
+{
+  "name": "APKForge",
+  "applicationId": "com.dsh.apkforge",
+  "versionCode": 2,
+  "versionName": "1.1.0",
+  "minSdk": 26,
+  "targetSdk": 28,
+  "compileSdk": 35,
+  "manifest": "AndroidManifest.xml",
+  "res": "res",
+  "java": ["java"],
+  "assets": "assets"
+}

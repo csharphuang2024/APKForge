@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>APKForge · 本地构建</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><span>⚒</span></div>
+      <div class="brand-text">
+        <h1>APKForge</h1>
+        <p>本地 Android 构建引擎</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span id="engineDot" class="dot"></span>
+      <span id="engineText" class="engine-text">连接中</span>
+      <button class="icon-btn" data-action="settings" title="设置">⚙</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- HOME -->
+    <section id="view-home" class="view">
+      <div class="hero">
+        <div class="hero-kicker">ON-DEVICE BUILD</div>
+        <h2>不再等 GitHub Actions。</h2>
+        <p>改一行代码，本机直接编译、打包、安装。MCP 已就绪，随时调用。</p>
+        <div class="hero-actions">
+          <button class="btn primary" data-action="add-project">＋ 导入项目</button>
+          <button class="btn" data-action="go-builds">查看构建</button>
+        </div>
+        <div class="hero-glow"></div>
+      </div>
+
+      <div id="setupBanner" class="banner hidden">
+        <div>
+          <strong>工具链尚未导入</strong>
+          <p>导入一次 JDK + aapt2 + Kotlin，之后完全离线编译。</p>
+        </div>
+        <button class="btn small" data-action="import-toolchain">导入工具链</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-label">工具链</div><div id="statToolchain" class="stat-value">—</div><div id="statToolchainSub" class="stat-sub">检测中</div></div>
+        <div class="stat"><div class="stat-label">MCP</div><div id="statMcp" class="stat-value">—</div><div id="statMcpSub" class="stat-sub">127.0.0.1</div></div>
+        <div class="stat"><div class="stat-label">项目</div><div id="statProjects" class="stat-value">0</div><div class="stat-sub">已登记</div></div>
+        <div class="stat"><div class="stat-label">成功构建</div><div id="statBuilds" class="stat-value">0</div><div id="statBuildsSub" class="stat-sub">本地完成</div></div>
+      </div>
+
+      <div class="section-head">
+        <h3>最近构建</h3>
+        <button class="link-btn" data-action="go-builds">全部 →</button>
+      </div>
+      <div id="homeBuilds" class="list"></div>
+
+      <div class="section-head">
+        <h3>项目</h3>
+        <button class="link-btn" data-action="go-projects">管理 →</button>
+      </div>
+      <div id="homeProjects" class="list"></div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="view-projects" class="view hidden">
+      <div class="page-head">
+        <div><h2>项目</h2><p>本地目录或远程 ZIP</p></div>
+        <button class="btn primary small" data-action="add-project">＋ 添加</button>
+      </div>
+      <div class="search-wrap"><input id="projectSearch" placeholder="搜索项目 / 包名 / 路径"></div>
+      <div id="projectList" class="list"></div>
+    </section>
+
+    <!-- BUILDS -->
+    <section id="view-builds" class="view hidden">
+      <div class="page-head">
+        <div><h2>构建</h2><p>编译、打包与产物</p></div>
+        <button class="btn small" data-action="refresh">刷新</button>
+      </div>
+      <div id="buildList" class="list"></div>
+    </section>
+
+    <!-- MCP -->
+    <section id="view-mcp" class="view hidden">
+      <div class="page-head"><div><h2>MCP</h2><p>给外部 Agent 调用的本地编译能力</p></div></div>
+      <div class="card mcp-hero">
+        <div class="row between">
+          <div class="mcp-title"><span id="mcpDot" class="dot"></span> Streamable HTTP</div>
+          <span id="mcpState" class="chip">—</span>
+        </div>
+        <div class="endpoint-row">
+          <code id="mcpUrl">http://127.0.0.1:8765/mcp</code>
+          <button class="icon-btn" data-action="copy-mcp-url" title="复制">⧉</button>
+        </div>
+        <div class="token-row">
+          <span>Token</span><code id="mcpToken">—</code>
+          <button class="icon-btn" data-action="copy-token" title="复制">⧉</button>
+        </div>
+        <div class="row gap">
+          <button class="btn small" data-action="copy-config">复制客户端配置</button>
+          <button class="btn small" data-action="restart-mcp">重启服务</button>
+        </div>
+      </div>
+
+      <div class="section-head"><h3>客户端配置</h3></div>
+      <pre id="mcpConfig" class="code-block">加载中…</pre>
+
+      <div class="section-head"><h3>可用工具</h3><span class="muted">18 个</span></div>
+      <div id="toolList" class="tool-list"></div>
+
+      <div class="section-head"><h3>调用示例</h3></div>
+      <pre class="code-block">curl -s http://127.0.0.1:8765/mcp \
+  -H 'Authorization: Bearer TOKEN' \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</pre>
+      <p class="hint">构建工具：build_project · start_build · wait_build · get_build_log · install_build</p>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view hidden">
+      <div class="page-head"><div><h2>设置</h2><p>工具链与服务</p></div></div>
+
+      <div class="card">
+        <div class="row between"><h3>本地工具链</h3><span id="tcChip" class="chip">—</span></div>
+        <div id="tcDetails" class="kv"></div>
+        <div class="row gap wrap">
+          <button class="btn primary small" data-action="import-toolchain">从 toolchain.zip 导入</button>
+          <button class="btn small" data-action="pick-toolchain">选择 ZIP</button>
+        </div>
+        <p class="hint">默认路径：/sdcard/Download/APKForge/toolchain.zip。导入后 JDK、aapt2、Kotlin 全部在手机本地运行，不再联网构建。</p>
+      </div>
+
+      <div class="card">
+        <h3>MCP 服务</h3>
+        <label class="field"><span>端口</span><input id="setPort" type="number" inputmode="numeric" placeholder="8765"></label>
+        <label class="field"><span>Token</span><input id="setToken" type="text" placeholder="自动生成"></label>
+        <label class="check"><input id="setLan" type="checkbox"><span>允许局域网访问（0.0.0.0）</span></label>
+        <div class="row gap wrap">
+          <button class="btn primary small" data-action="save-settings">保存并重启</button>
+          <button class="btn small" data-action="regen-token">重新生成 Token</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>后台保活</h3>
+        <p class="hint">离开 APKForge 时会自动进入 1:1 画中画小窗，进程保持可见，荣耀/华为后台冻结下 MCP 仍可响应。已内置，无需设置。若系统不支持画中画，可再开启“悬浮窗备用”。</p>
+        <div class="row gap wrap"><button class="btn small" data-action="battery-perm">保持后台运行</button><button class="btn small" data-action="overlay-perm">悬浮窗备用</button></div>
+        <h3 style="margin-top:16px">安装权限</h3>
+        <p class="hint">安装构建产物需要“安装未知应用”权限。首次安装会跳到系统设置。</p>
+        <button class="btn small" data-action="install-perm">打开安装权限设置</button>
+      </div>
+
+      <div class="card">
+        <h3>设备</h3>
+        <div id="deviceInfo" class="kv"></div>
+        <p class="hint">APKForge 1.1.0 · Gradle 8.11.1 + AGP 8.x + Compose · targetSdk 28</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="home"><span>⌂</span>首页</button>
+    <button class="tab" data-tab="projects"><span>▦</span>项目</button>
+    <button class="tab" data-tab="builds"><span>▶</span>构建</button>
+    <button class="tab" data-tab="mcp"><span>⌘</span>MCP</button>
+    <button class="tab" data-tab="settings"><span>⚙</span>设置</button>
+  </nav>
+</div>
+
+<div id="modalRoot" class="modal-root hidden">
+  <div class="modal-backdrop" data-action="close-modal"></div>
+  <div id="modalCard" class="modal-card"></div>
+</div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

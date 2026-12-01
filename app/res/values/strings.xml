@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">APKForge</string>
+    <string name="channel_name">本地构建引擎</string>
+    <string name="channel_desc">保持 MCP 服务和本地编译任务运行</string>
+</resources>
